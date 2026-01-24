@@ -1,15 +1,27 @@
 const express=require('express');
-const app=express();    
+const connectDB=require('./config/database'); 
+const cookieParser = require('cookie-parser');
+const {authRouter}=require('./routes/auth');
+const {profileRouter}=require('./routes/profile');
+const {requestRouter}=require('./routes/request');
+const {userRouter}=require('./routes/user');
 
-app.use("/hello",(req,res)=>{
-    res.send('Hello from Express server hello');
-})
-app.use("/",(req,res)=>{
-    res.send('Hello from Express server');
-})
-app.use("/data",(req,res)=>{
-    res.send('Hello from Express server data');
-})
-app.listen(7777,()=>{
+const app=express();
+
+app.use(express.json());
+app.use(cookieParser());
+
+app.use("/",authRouter);
+app.use("/",profileRouter);
+app.use("/",requestRouter);
+app.use("/",userRouter);
+
+connectDB().then(()=>{
+    console.log("Database connected successfully");
+    app.listen(7777,()=>{
     console.log('Server is running on port 7777');  
 })
+}).catch((err)=>{
+    console.log("Database connection failed",err);
+});
+
